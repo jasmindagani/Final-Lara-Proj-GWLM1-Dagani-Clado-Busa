@@ -1,0 +1,103 @@
+%%{init: {'theme':'neutral'}}%%
+erDiagram
+    ROLES ||--o{ USERS : "assigned to"
+    SPECIALTIES ||--o{ DOCTORS : classifies
+    USERS ||--o| DOCTORS : "has profile"
+    USERS ||--o{ REFRESH_SESSIONS : owns
+    USERS ||--o{ AUDIT_LOGS : performs
+    DOCTORS ||--o{ DOCTOR_SCHEDULES : has
+    DOCTORS ||--o{ APPOINTMENTS : attends
+    PATIENTS ||--o{ APPOINTMENTS : books
+    DOCTORS ||--o{ MEDICAL_RECORDS : authors
+    APPOINTMENTS ||--o| MEDICAL_RECORDS : "documented by"
+    MEDICAL_RECORDS ||--o{ PRESCRIPTIONS : includes
+    ROLES {
+        INTEGER role_id PK
+        VARCHAR(30) name UK
+        TEXT description
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+    USERS {
+        INTEGER user_id PK
+        INTEGER role_id FK
+        VARCHAR(100) name
+        VARCHAR(255) email UK
+        VARCHAR(255) password_hash
+        BOOLEAN is_active
+        TIMESTAMPTZ email_verified_at
+        VARCHAR(100) remember_token
+        TIMESTAMPTZ created_at
+        TIMESTAMPTZ updated_at
+    }
+    SPECIALTIES {
+        INTEGER specialty_id PK
+        VARCHAR(100) name
+    }
+    DOCTORS {
+        INTEGER doctor_id PK
+        INTEGER user_id FK
+        INTEGER specialty_id FK
+        VARCHAR(50) license_number
+        VARCHAR(50) first_name
+        VARCHAR(50) last_name
+        BOOLEAN is_active
+    }
+    PATIENTS {
+        INTEGER patient_id PK
+        VARCHAR(50) first_name
+        VARCHAR(50) last_name
+        DATE date_of_birth
+        VARCHAR(10) gender
+        VARCHAR(20) phone
+        VARCHAR(255) photo_path
+        TIMESTAMPTZ deleted_at
+    }
+    DOCTOR_SCHEDULES {
+        INTEGER schedule_id PK
+        INTEGER doctor_id FK
+        SMALLINT day_of_week
+        TIME start_time
+        TIME end_time
+    }
+    APPOINTMENTS {
+        INTEGER appointment_id PK
+        INTEGER patient_id FK
+        INTEGER doctor_id FK
+        TIMESTAMPTZ scheduled_at
+        VARCHAR(20) status
+        VARCHAR(100) purpose
+    }
+    MEDICAL_RECORDS {
+        INTEGER medical_record_id PK
+        INTEGER appointment_id FK
+        INTEGER author_doctor_id FK
+        TEXT diagnosis
+        TEXT treatment
+        TEXT notes
+        TIMESTAMPTZ deleted_at
+    }
+    PRESCRIPTIONS {
+        INTEGER prescription_id PK
+        INTEGER medical_record_id FK
+        VARCHAR(100) medication_name
+        VARCHAR(100) dosage
+        TEXT instructions
+        TIMESTAMPTZ deleted_at
+    }
+    REFRESH_SESSIONS {
+        UUID session_id PK
+        INTEGER user_id FK
+        VARCHAR(255) refresh_token_hash UK
+        TIMESTAMPTZ expires_at
+        TIMESTAMPTZ revoked_at
+        TIMESTAMPTZ created_at
+    }
+    AUDIT_LOGS {
+        BIGINT audit_log_id PK
+        INTEGER actor_user_id FK
+        VARCHAR(50) action
+        VARCHAR(50) entity_type
+        INTEGER entity_id
+        TIMESTAMPTZ created_at
+    }
